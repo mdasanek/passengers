@@ -1,0 +1,60 @@
+@font-face {
+  font-family: Geist;
+  src: url("assets/geist-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+body { min-width: 1024px; background: white; color: black; font: 500 16px/1 Geist, sans-serif; letter-spacing: -.02em }
+h1,h2,h3,button { font: inherit }
+button,a { color: inherit; letter-spacing: inherit; background: none; border: none; text-decoration: none }
+button,a[href] { cursor: pointer; transition: opacity .18s }
+button:hover,a[href]:hover { opacity: .6 }
+a[aria-disabled] { cursor: default }
+img { display: block }
+.fixed { position: fixed; z-index: 2; mix-blend-mode: difference; color: white; letter-spacing: -.04em }
+.brand { left: 16px; top: 16px }
+nav { display: flex; top: 16px; right: 16px; gap: 16px; font: 500 12px/18px Geist,sans-serif }
+nav [aria-current],.social a,.view { text-decoration: underline; text-underline-offset: .1em }
+.contact { display: flex; align-items: center; bottom: 26px }
+.contact img { width: 24px; height: 24px }
+.chat { left: 16px }
+.form { right: 16px }
+main { padding: 140px 16px 0 }
+h1 { letter-spacing: -.04em; margin-bottom: 78px }
+#works { scroll-margin-top: 100px }
+.project { margin-bottom: 38px }
+.project:first-child { margin-bottom: 40px }
+.project:nth-child(2) { margin-bottom: 36px }
+.project:last-child { margin-bottom: 34px }
+.details { display: grid; grid-template-columns: 16.83% 25.31% 33.71% auto max-content; font-size: 12px; line-height: 18px; letter-spacing: 0; color: #999; margin-bottom: 14px }
+.project:first-child .details { margin-bottom: 12px }
+.project:first-child h2 + span + span { padding-left: 1px }
+.gallery { display: flex; gap: 3.2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; user-select: none }
+.gallery::-webkit-scrollbar { display: none }
+.gallery.dragging,.gallery.dragging button { cursor: grabbing }
+.gallery>* { flex: none; height: 240px; background: #adadad }
+.gallery button:hover { opacity: 1 }
+.gallery img { width: 100%; height: 100%; object-fit: cover; pointer-events: none }
+.gallery button:focus-visible { outline-offset: -3px }
+.all { display: block; width: fit-content; margin-left: auto; font-size: 12px; line-height: 18px }
+.info { display: grid; grid-template-columns: 41.974% 1fr; margin-top: 236px }
+.info h2,.approach p,.clients p+p { color: #999 }
+.info h2 { padding-top: 1px }
+.approach article+article { margin-top: 43px }
+.approach h3,.list li { line-height: 15px }
+.clients { margin-top: 234px; padding-left: 1.5px }
+.clients p+p { margin-top: 11px }
+.list { min-height: 90px }
+ul { list-style: none }
+footer { padding: 236px 0 338px }
+.social { display: grid; grid-template-columns: 41% auto max-content; margin: 0 16px 53px; font-size: 24px; line-height: 24px }
+.social a { width: fit-content }
+.wordmark { width: 100%; height: auto }
+dialog { margin: auto; width: 100%; max-width: none; max-height: none; height: 100%; border: 0; padding: 16px }
+body:has(dialog[open]) { overflow: hidden }
+.controls { display: flex; gap: 20px; align-items: center; height: 28px }
+.controls span { margin-right: auto }
+.controls button { padding: 6px }
+#slide { width: 100%; height: calc(100% - 50px); margin-top: 22px; object-fit: contain; cursor: pointer }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passengers — Partnership Design Studio</title>
+  <meta name="description" content="Selected brand identity, strategy, and digital design projects by Passengers.">
+  <link rel="preload" href="assets/geist-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="config.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top">
+  <header>
+    <a class="fixed brand" href="#top"><img src="assets/mark.svg" width="60" height="60" alt="Passengers"></a>
+    <nav class="fixed" aria-label="Main">
+      <a href="#works" aria-current="page">Works</a>
+      <a data-link="team">Team</a>
+      <a data-link="education">Education</a>
+    </nav>
+    <a class="fixed contact chat" data-link="telegram"><img src="assets/chat.svg" alt="">Chat</a>
+    <a class="fixed contact form" data-link="form"><img src="assets/form.svg" alt="">Fill the Form</a>
+  </header>
+  <main>
+    <h1>Hi! We Are Passengers<br>And We Make Design</h1>
+    <section id="works" aria-label="Selected work">
+      <div id="projects"></div>
+      <a class="all" data-link="behance">View All Works →</a>
+    </section>
+    <section class="info approach">
+      <h2>Our Approach</h2>
+      <div>
+        <article>
+          <h3>Speed 🏃 is our edge</h3>
+          <p>We have the experience to make fast.<br>In today’s world, that’s everything.</p>
+        </article>
+        <article>
+          <h3>We run on 🗓️ sprints</h3>
+          <p>It keeps things sharp and organized.<br>One sprint. One task. Total focus.</p>
+        </article>
+        <article>
+          <h3>Design is 🤝 communication</h3>
+          <p>We build concepts driven by context, audience, and hard data.<br>That’s the only way to make a real impact.</p>
+        </article>
+      </div>
+    </section>
+    <section class="info clients">
+      <h2>Our Clients</h2>
+      <div>
+        <p>Corporations, foundations, VC, startups, big tech, robotics, events, fintech,<br>edtech. You 🫵 name it. You have a task — we solve it. The bottom line is<br>communication and mutual respect.</p>
+        <p>Yandex, JetBrains, Ozon, WildBerries, Avito, Manychat, FAST, Mayro, Rubytech,<br>AI9, FFF, TotamTotut, worknomore, Kabinet Truda</p>
+      </div>
+    </section>
+    <section class="info list">
+      <h2>Awards &amp; Press</h2>
+      <ul><li>Behance (28)</li><li>Sreda (3)</li><li>WBDS (3)</li><li>Hiiibrand (1)</li><li>Abduzeedo</li><li>POTW</li></ul>
+    </section>
+    <section class="info list">
+      <h2>What we do?</h2>
+      <ul><li>Brand Identity</li><li>Brand Research</li><li>Brand Strategy</li><li>Merch</li><li>Events</li><li>Workshops</li></ul>
+    </section>
+  </main>
+  <footer>
+    <div class="social"><a data-link="instagram">Instagram</a><a data-link="behance">Behance</a><a data-link="telegram">Telegram</a></div>
+    <a href="#top"><img class="wordmark" src="assets/footer.svg" alt="Passengers — back to top" width="1440" height="683"></a>
+  </footer>
+  <dialog aria-label="Project gallery">
+    <div class="controls"><span id="caption"></span><button id="previous" aria-label="Previous image">←</button><button id="next" aria-label="Next image">→</button><button id="close">Close</button></div>
+    <img id="slide" alt="">
+  </dialog>
+</body>
+</html>
