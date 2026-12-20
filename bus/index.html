@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Passengers — Bus Run</title>
+<style>
+*{margin:0}body{background:black;overflow:hidden;touch-action:none;user-select:none}
+canvas{width:100%;height:100%;position:fixed;inset:0;image-rendering:pixelated}
+nav{position:fixed;inset:4% 12.5% auto;height:10%;display:flex;justify-content:space-evenly}
+nav[hidden]{display:none}a{width:33.33%;color:transparent;text-align:center}
+a:focus-visible{outline:2px dotted black}
+.fallback:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(#0001 0 1px,transparent 1px 3px),radial-gradient(ellipse 68% 74%,transparent 67%,black 100%);pointer-events:none}
+</style>
+<canvas aria-label="Bus Run. Space or tap to jump. Stay low under high drones. P pauses, R restarts."></canvas>
+<nav hidden><a href="../">Passengers</a><a href="https://www.behance.net/passengers_studio" target="_blank" rel="noopener">Behance</a><a href="https://t.me/mdasanek" target="_blank" rel="noopener">Telegram</a></nav>
+<script>
+'use strict';
+const sprites={
+ "bus": [
+  "................................................",
+  "...#########################################....",
+  ".#############################################..",
+  "###############################################.",
+  "##.....#......#......#.......#.....#.......####.",
+  "##.....#......#......#.......#.....#........###.",
+  "##.....#......#......#.......#.....#........####",
+  "##.....#......#......#.......#.....#........####",
+  "##.....#......#......#.......#.....#........####",
+  "##.....#......#......#.......#.....###......####",
+  "################################################",
+  "###############################.###.############",
+  "##............................#.###.############",
+  "###############################.###.########...#",
+  "###############################.###.############",
+  "#...########################################....",
+  "..##.#######.######################.#######.###.",
+  ".....##...##........................##...##.....",
+  ".....#######........................#######.....",
+  "......#####..........................#####......"
+ ],
+ "open": [
+  "................................................",
+  "...#########################################....",
+  ".#############################################..",
+  "###############################################.",
+  "##.....#......#......#.......#.....#.......####.",
+  "##.....#......#......#.......#.....#........###.",
+  "##.....#......#......#.......#.....#........####",
+  "##.....#......#......#.......#.....#........####",
+  "##.....#......#......#.......#.....#........####",
+  "##.....#......#......#.......#.....###......####",
+  "##############################.....#############",
+  "##############################.....#############",
+  "##...........................#.....#############",
+  "##################################.#########...#",
+  "##############################.....#############",
+  "#...##########################.#############....",
+  "..##.#######.######################.#######.###.",
+  ".....##...##........................##...##.....",
+  ".....#######........................#######.....",
+  "......#####..........................#####......"
+ ],
+ "granny": [
+  ".....###........",
+  "....#####.......",
+  "....######......",
+  ".....#####......",
+  "......###.#.....",
+  "......##.#......",
+  "......#####.....",
+  ".......###......",
+  "......#####.....",
+  ".....#######....",
+  ".....####.###...",
+  "....#####..###..",
+  "....######..###.",
+  "....#.####...##.",
+  "...##.####....#.",
+  "...########...#.",
+  "..#########...#.",
+  "..##########..#.",
+  "..##########..#.",
+  "....##..##....#.",
+  "....##..##....#.",
+  "....##..##....#.",
+  "....###.###...#.",
+  "....###.###...#."
+ ],
+ "police": [
+  ".....######.....",
+  "....#####.##....",
+  "...##########...",
+  ".....######.....",
+  "......#####.....",
+  "......###..#....",
+  "......#####.....",
+  ".......###......",
+  ".....#######....",
+  "....#########...",
+  "...######.####..",
+  "...###.####.##..",
+  "...###.####.##..",
+  "...###.####.##..",
+  "....##########..",
+  "......##..###...",
+  "......######....",
+  "......###.##....",
+  ".....###..##....",
+  ".....##...###...",
+  ".....##....##...",
+  ".....##....##...",
+  ".....###...###..",
+  ".....####..####."
+ ],
+ "drone": [
+  "................................",
+  "................................",
+  "###########..........###########",
+  "....###..................###....",
+  "....###....##########....###....",
+  "....########################....",
+  ".........###..####..###.........",
+  ".........##############.........",
+  "............########............",
+  "..............####..............",
+  "..............#..#..............",
+  "..............####.............."
+ ],
+ "flap": [
+  "................................",
+  ".###........................###.",
+  "....######............######....",
+  "....###..................###....",
+  "....###....##########....###....",
+  "....########################....",
+  ".........###..####..###.........",
+  ".........##############.........",
+  "............########............",
+  "..............####..............",
+  "..............#..#..............",
+  "..............####.............."
+ ],
+ "bag": [
+  "......#####.....",
+  ".....#######....",
+  ".....########...",
+  ".....#######....",
+  ".....####.##....",
+  "......######....",
+  "......#####.....",
+  ".......###......",
+  ".....#######....",
+  "....#########...",
+  "...####.######..",
+  "...####.###.##..",
+  "..#####.###.##..",
+  "..#.##.####.##..",
+  "..#.##.####.##..",
+  "...###.####.....",
+  ".....#######....",
+  ".....###.###....",
+  ".....##..###....",
+  ".....##...##....",
+  ".....##...##....",
+  ".....##...##....",
+  ".....###..###...",
+  ".....####.####.."
+ ],
+ "cap": [
+  "......####......",
+  ".....######.....",
+  ".....########...",
+  "....#########...",
+  "......##.##.....",
+  "......#####.....",
+  "......#####.....",
+  ".......###......",
+  "......#####.....",
+  ".....#######....",
+  "..#.#########...",
+  "..###########...",
+  "...####.###.##..",
+  ".....##.###.##..",
+  ".....######.##..",
+  ".....######.....",
+  ".....#######....",
+  ".....###.###....",
+  ".....##..###....",
+  ".....##...##....",
+  "....##....##....",
+  "....##....##....",
+  "....###...###...",
+  "....####..####.."
+ ],
+ "road": [
+  "################################",
+  "################################",
+  "................................",
+  "..............###.............#.",
+  "....###.........................",
+  "........................####...."
+ ],
+ "stop": [
+  "##########",
+  "#........#",
+  "#..####..#",
+  "#..#..#..#",
+  "#..####..#",
+  "#..####..#",
+  "#..#..#..#",
+  "#........#",
+  "##########",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "....##....",
+  "..######.."
+ ],
+ "worker": [
+  "......####......",
+  ".....##.###.....",
+  "....###.####....",
+  "....###.####....",
+  "...###########..",
+  ".....#####......",
+  ".....######.....",
+  "......####......",
+  "....########....",
+  "...##.#..#.##...",
+  "...##.#..#.##...",
+  "...##.####.##...",
+  "...##......##...",
+  "...##########...",
+  "...##.####.##...",
+  "..####.##.####..",
+  "..#..#######.#..",
+  "..#######.####..",
+  "..#######.####..",
+  "..#######.####..",
+  ".....###..###...",
+  ".....###..###...",
+  ".....####.####..",
+  ".....####.####.."
+ ]
+};
+const screenCanvas=document.querySelector('canvas'), nav=document.querySelector('nav');
+const source=document.createElement('canvas'), ctx=source.getContext('2d',{alpha:false});
+let gl=screenCanvas.getContext('webgl',{antialias:false,alpha:false,depth:false});
+let present;
+if(gl){
+ const program=gl.createProgram();
+ function attach(type,code){
+  const shader=gl.createShader(type);
+  gl.shaderSource(shader,code);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+  gl.attachShader(program,shader);
+ }
+ attach(gl.VERTEX_SHADER,`attribute vec2 pos; varying vec2 uv;
+ void main(){uv=vec2(pos.x,-pos.y)*.5+.5;gl_Position=vec4(pos,0.,1.);}`);
+ attach(gl.FRAGMENT_SHADER,`precision highp float;
+ varying vec2 uv;
+ uniform sampler2D scene;
+ uniform vec2 size;
+ uniform float time;
+ void main(){
+  vec2 p=uv*2.-1.;
+  vec2 q=p*(1.+.085*p.yx*p.yx);
+  vec2 st=q*.5+.5;
+  float d=length(max(abs(q)-vec2(.78,.76),0.));
+  float edge=1.-smoothstep(.166,.257,d);
+  float vignette=1.-.32*smoothstep(.62,1.22,length(p));
+  vec2 shift=vec2(1.35/size.x,0.);
+  vec3 light=vec3(texture2D(scene,st-shift).r,texture2D(scene,st).g,texture2D(scene,st+shift).b);
+  vec3 grille=.84+.16*cos(6.28318*gl_FragCoord.x/5.+vec3(0.,2.094,4.189));
+  float scan=.956+.044*cos(gl_FragCoord.y*2.094);
+  float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+time*.01));
+  gl_FragColor=vec4((light*grille*scan+grain*.045)*edge*vignette,1.);
+ }`);
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const pos=gl.getAttribLocation(program,'pos');
+ gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
+ for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.NEAREST);
+ const size=gl.getUniformLocation(program,'size'),time=gl.getUniformLocation(program,'time');
+ present=t=>{
+  gl.viewport(0,0,screenCanvas.width,screenCanvas.height);
+  gl.uniform2f(size,screenCanvas.width,screenCanvas.height);gl.uniform1f(time,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+ };
+}else{
+ document.body.classList.add('fallback');
+ const out=screenCanvas.getContext('2d');
+ present=()=>{out.imageSmoothingEnabled=false;out.drawImage(source,0,0,screenCanvas.width,screenCanvas.height)};
+}
+
+// Five columns per letter, one bit per dot.
+const glyph={
+ A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[15,16,16,16,16,16,15],
+ D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],
+ G:[15,16,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[31,4,4,4,4,4,31],
+ J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],
+ M:[17,27,21,21,17,17,17],N:[17,25,25,21,19,19,17],O:[14,17,17,17,17,17,14],
+ P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],
+ S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],
+ V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],
+ Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+ П:[31,17,17,17,17,17,17],Ж:[21,21,21,14,21,21,21],И:[17,19,19,21,25,25,17],Ы:[17,17,17,29,21,21,29],
+ 0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],
+ 3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],
+ 6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,1,14],
+ '.':[0,0,0,0,0,0,4],'/':[1,1,2,4,8,16,16]
+};
+Object.assign(glyph,{А:glyph.A,С:glyph.C,Р:glyph.P});
+function label(str,x,y,s){
+ const left=x-(str.length*6-1)*s/2;
+ for(let i=0;i<str.length;i++)glyph[str[i]]?.forEach((row,j)=>{
+  for(let k=0;k<5;k++)if(row&(16>>k)){
+   ctx.beginPath();ctx.arc(left+(i*6+k+.5)*s,y+(j-3)*s,.444*s,0,Math.PI*2);ctx.fill();
+  }
+ });
+}
+function sprite(key,x,y,s=1){
+ x=Math.round(x);y=Math.round(y);
+ sprites[key].forEach((row,j)=>{
+  for(let i=0;i<row.length;i++)if(row[i]==='#')ctx.fillRect(x+i*s,y+j*s,s,s);
+ });
+}
+let W,H,ground,busX,scale;
+function resize(){
+ const ratio=innerWidth/innerHeight;
+ W=Math.round(Math.min(640,Math.max(288,ratio*235)));
+ H=Math.round(W/ratio);ground=Math.round(H*.75);busX=Math.round(W*.17);
+ scale=Math.max(2,Math.min(5,Math.ceil(innerWidth/W*1.5)));
+ source.width=W*scale;source.height=H*scale;
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const density=Math.min(devicePixelRatio,1.5,2200/innerWidth);
+ screenCanvas.width=Math.round(innerWidth*density);screenCanvas.height=Math.round(innerHeight*density);
+}
+resize();addEventListener('resize',resize);
+let state='intro',age=0,clock=0,distance=0,height=0,velocity=0,queue=0,objects=[],best=0;
+try{best=Number(localStorage.busRecord)||0}catch{}
+const score=()=>Math.floor(distance/6);
+function change(next){state=next;age=0;nav.hidden=state==='intro'}
+function start(){
+ distance=height=velocity=queue=0;
+ objects=[{kind:'granny',x:W+20}];change('run');
+}
+function action(){
+ if(state==='intro'){start();return}
+ if(state==='over'){if(age>.32)start();return}
+ if(state==='pause'){change('run');return}
+ queue=.11;
+}
+addEventListener('keydown',e=>{
+ if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();action()}
+ if(e.code==='KeyP'||e.code==='Escape'){
+  if(state==='run')change('pause');else if(state==='pause')change('run');
+ }
+ if(e.code==='KeyR')start();
+});
+screenCanvas.addEventListener('pointerdown',action);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')change('pause')});
+const bounds={granny:[4,3,8,21],police:[4,2,9,22],worker:[3,1,10,23],drone:[5,3,22,8]};
+function update(dt){
+ age+=dt;
+ if(state==='intro'){if(age>=5.45)start();return}
+ if(state!=='run')return;
+ if(queue>0&&height===0){velocity=249;queue=0}
+ queue-=dt;
+ velocity-=620*dt;height=Math.max(0,height+velocity*dt);
+ if(!height)velocity=0;
+ const speed=Math.min(224,130+distance*.009);
+ distance+=speed*dt;
+ for(const o of objects){
+  o.x-=speed*dt;
+  const air=o.kind==='drone';
+  o.left=o.x-(air?16:8);o.top=air?-(o.high?48:16)-6:-24;
+  const [x,y,w,h]=bounds[o.kind];
+  if(o.left+x<busX+22&&o.left+x+w>busX-22&&o.top+y< -height-1&&o.top+y+h> -height-18){
+   best=Math.max(best,score());try{localStorage.busRecord=best}catch{}
+   change('over');return;
+  }
+ }
+ objects=objects.filter(o=>o.x> -42);
+ const last=objects.at(-1);
+ if(!last||last.x<W+32){
+  const kind=['police','worker','granny','drone','drone'][Math.floor(Math.random()*5)];
+  objects.push({kind,x:Math.max(W+33,(last?.x||0)+speed*(1.25+Math.random()*.54)),high:kind==='drone'&&Math.random()<.6});
+ }
+}
+
+function intro(){
+ const size=Math.min(W/99,H/49);
+ if(age<2.1){label(age<1.1?'PASSENGERS':'ПАССАЖИРЫ',W/2,H/2,size);return}
+ const t=age-2.1;
+ label('LOADING... ',W/2,H*.36,size);
+ const s=Math.min(W/202,H/133);
+ ctx.save();ctx.translate(W/2,H*.73);ctx.scale(s,s);
+ sprite('stop',36,-26);sprite(t<3.08?'open':'bus',-24,-20);
+ ['bag','cap','granny'].forEach((key,i)=>{
+  const p=Math.min(1,(t*39)/(55+i*23));
+  if(p===1)return;
+  const x=8-(1-p)*(55+i*23);
+  ctx.save();ctx.translate(x,-Math.abs(Math.sin(t*13+i))*1.4);
+  const step=Math.max(0,(x+5)/13);
+  ctx.scale(.68-step*.38,.68-step*.38);sprite(key,-8,-24-Math.round(step*13));ctx.restore();
+ });
+ ctx.restore();
+}
+function draw(){
+ ctx.fillStyle='#fffef5';ctx.fillRect(0,0,W,H);ctx.fillStyle='#090809';
+ if(state==='intro'){intro();return}
+ const small=Math.min(W/325,H/178);
+ ['PASSENGERS','BEHANCE','TELEGRAM'].forEach((word,i)=>label(word,W*(1+i)/4,H*.085,small));
+ const num=n=>String(n).padStart(6,'0');
+ label(num(score()),W*.855,H*.43,small*1.48);
+ if(best)label('HI '+num(best),W*.855,H*.43-13*small,small*.8);
+ for(let x=-Math.round(distance%32);x<W;x+=32)sprite('road',x,ground);
+ const stopX=W+255-(distance%(W+550));
+ if(stopX<W+50&&stopX>0&&!objects.some(o=>Math.abs(o.x-stopX)<62)){
+  ctx.globalAlpha=.37;sprite('stop',stopX,ground-26);
+  sprite('cap',stopX-18,ground-24);sprite('bag',stopX-32,ground-24);ctx.globalAlpha=1;
+ }
+ for(const o of objects){
+  if(o.left===undefined||o.left>W+4)continue;
+  sprite(o.kind==='drone'&&Math.floor(clock*9)%2?'flap':o.kind,o.left,ground+o.top);
+ }
+ const y=ground-20-Math.round(height);
+ sprite('bus',busX-24,y);
+ for(let i=0;i<3;i++)ctx.fillRect(busX-29-i*4-Math.floor((distance/4+i*2)%5),y+6+i*4,3+i,1);
+ if(state==='over'||state==='pause'){
+  label(state==='over'?'END OF LINE':'PAUSED',W/2,H*.32,small*2.6);
+  label(state==='over'?'SPACE / TAP TO RESTART':'SPACE / TAP TO RESUME',W/2,H*.43,small*.94);
+ }else if(distance<430){
+  label('SPACE / TAP TO JUMP',W/2,H*.87,small);
+ }
+}
+let prev=0;
+function tick(now){
+ let dt=Math.min(.08,(now-prev)/1000);prev=now;
+ if(state!=='pause'&&state!=='over')clock+=dt;
+ while(dt>0){const step=Math.min(dt,1/120);update(step);dt-=step}
+ draw();present(clock);requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>
